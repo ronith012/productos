@@ -77,9 +77,9 @@ the wrong document, only initially shown a less relevant excerpt within it.
   sections of the same document.
 - Tie-break same-file candidates by chunk length or position when scores
   are close, rather than relying on BM25 alone.
-- Revisit once local embeddings (a separate Phase 4 item) are evaluated —
-  semantic similarity is less susceptible to this kind of term-frequency
-  artifact than BM25.
+- Local embeddings would likely sidestep this specific term-frequency
+  artifact, but aren't justified by this gap alone — see
+  `decisions/0008-local-embeddings.md`.
 
 This is tracked as a known, documented limitation rather than fixed now:
 the harness's job in this change was to make gaps like this visible and
