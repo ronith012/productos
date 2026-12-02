@@ -1,0 +1,110 @@
+export interface EvalQuery {
+  id: string
+  query: string
+  // Corpus file names (relative to eval/corpus/) considered a correct hit.
+  // Most queries have exactly one; a couple of broader ones allow either of
+  // two documents since the topic genuinely spans both.
+  expectedFiles: string[]
+  // When set, the matched chunk's heading (ChunkRow.location) must contain
+  // this substring (case-insensitive). This is what actually stresses the
+  // ranker: most corpus documents only cover one topic, so finding the
+  // right *file* is close to trivial. Finding the right *section* within a
+  // multi-section PRD or notes doc is the realistic retrieval problem.
+  expectedLocationContains?: string
+  notes?: string
+}
+
+// A deliberately mixed set: some queries reuse wording close to the source
+// text (easy for BM25 keyword matching), others paraphrase the way a PM
+// would actually ask (the harder, more realistic case). The split is what
+// makes the aggregate score meaningful rather than inflated.
+export const QUERIES: EvalQuery[] = [
+  {
+    id: 'onboarding-problem',
+    query: 'why are we redesigning the mobile onboarding flow',
+    expectedFiles: ['prd-mobile-onboarding.md'],
+    expectedLocationContains: 'Problem'
+  },
+  {
+    id: 'onboarding-non-goals',
+    query: 'what are the non-goals for the onboarding project',
+    expectedFiles: ['prd-mobile-onboarding.md'],
+    expectedLocationContains: 'Non-goals'
+  },
+  {
+    id: 'onboarding-success-metrics',
+    query: 'how will we measure success of the onboarding redesign',
+    expectedFiles: ['prd-mobile-onboarding.md'],
+    expectedLocationContains: 'Success metrics'
+  },
+  {
+    id: 'onboarding-risk',
+    query: 'security risk in the onboarding PRD',
+    expectedFiles: ['prd-mobile-onboarding.md'],
+    expectedLocationContains: 'Risks'
+  },
+  {
+    id: 'interviews-first-week',
+    query: 'what did customers say about their first week using the product',
+    expectedFiles: ['customer-interview-notes-oct.md']
+  },
+  {
+    id: 'interviews-priya-churn',
+    query: "why did Priya's team almost leave",
+    expectedFiles: ['customer-interview-notes-oct.md'],
+    expectedLocationContains: 'Priya'
+  },
+  {
+    id: 'interviews-common-themes',
+    query: 'common themes across the october customer interviews',
+    expectedFiles: ['customer-interview-notes-oct.md'],
+    expectedLocationContains: 'Common themes'
+  },
+  {
+    id: 'roadmap-q2',
+    query: "what's planned on the roadmap for Q2",
+    expectedFiles: ['roadmap-h1-2026.md'],
+    expectedLocationContains: 'Q2'
+  },
+  {
+    id: 'roadmap-out-of-scope',
+    query: 'what is explicitly out of scope for the first half of 2026',
+    expectedFiles: ['roadmap-h1-2026.md'],
+    expectedLocationContains: 'Explicitly out of scope'
+  },
+  {
+    id: 'competitive-pricing',
+    query: 'how does competitor pricing compare to ours',
+    expectedFiles: ['competitive-notes-pricing.md'],
+    notes: 'Paraphrase risk: corpus says "pricing", a literal "prices" query would not BM25-prefix-match it.'
+  },
+  {
+    id: 'competitive-sso',
+    query: 'do we offer SSO and audit logs',
+    expectedFiles: ['competitive-notes-pricing.md']
+  },
+  {
+    id: 'checkout-root-cause',
+    query: 'root cause of the checkout failures',
+    expectedFiles: ['bug-triage-notes-checkout.md'],
+    expectedLocationContains: 'Root cause'
+  },
+  {
+    id: 'checkout-followup',
+    query: 'follow-up fix for the currency checkout bug',
+    expectedFiles: ['bug-triage-notes-checkout.md'],
+    expectedLocationContains: 'Fix and follow-up'
+  },
+  {
+    id: 'okr-support-tickets',
+    query: 'Q4 OKRs for reducing support tickets',
+    expectedFiles: ['okrs-q4.md'],
+    expectedLocationContains: 'reduce support load'
+  },
+  {
+    id: 'okr-pricing-slip',
+    query: 'why did the pricing page experiments slip in Q4',
+    expectedFiles: ['okrs-q4.md'],
+    expectedLocationContains: 'Notes on scoring'
+  }
+]
