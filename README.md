@@ -1,49 +1,91 @@
 # ProductOS
 
-Desktop IDE for product managers, built around a local **Product Context
-Engine**: import product materials, index them on-device, and search/retrieve
-grounded evidence for your work. See
-[`decisions/0001-architecture-and-mvp-slice.md`](decisions/0001-architecture-and-mvp-slice.md)
-for what this milestone does and doesn't cover.
+A desktop tool for product managers, built around a local **Product Context
+Engine**: import your product materials, index them on your own machine, and
+search or ask grounded questions against them. Nothing leaves your device
+unless you explicitly ask a question or generate an artifact — see
+[PRIVACY.md](PRIVACY.md) for exactly what that means.
 
 ## Status
 
-Milestone 0 — local-only vertical slice. No AI provider is wired up yet, and
-nothing in this app makes a network call. Supported source types: Markdown
-and plain text (PDF is tracked but reported as unsupported for now).
+Phase 1 (local search) and Phase 2 (grounded AI loop) are implemented. This
+is a pre-release developer build — there's no packaged installer yet, so you
+run it from source. See [`decisions/`](decisions) for the architecture and
+trade-offs behind each milestone.
 
-## Running it
+## Getting started
+
+**Requirements:** [Node.js](https://nodejs.org) 20+, and `npm`.
 
 ```bash
+git clone https://github.com/ronith012/productos.git
+cd productos
 npm install
 npm run dev
 ```
 
-This opens the Electron app with hot reload on the renderer. On first launch,
-pick or create a workspace folder, then add some `.md`/`.txt` files to index
-and search them.
+This opens the ProductOS window with hot reload on the UI. From there:
+
+1. **Open or create a workspace.** Pick any folder on disk — ProductOS
+   stores a small amount of metadata inside it (see below) but never
+   touches anything else on your machine.
+2. **Add sources.** Click "Add sources" and pick `.md` or `.txt` files (PDF
+   support is tracked but not implemented yet). They're indexed locally
+   into a SQLite full-text index — no network call happens here.
+3. **Search.** Use the Search panel to run a local, offline keyword search
+   over everything you've indexed. Results cite the file and section they
+   came from.
+4. **(Optional) Ask grounded questions.** Open the Assistant panel. Adding
+   an API key is optional and can be done any time — search and source
+   management work without one. If you add a key:
+   - Search for relevant excerpts the same way you did above, and tick the
+     ones you want to include as context.
+   - Ask a question, or generate a **problem brief** / **PRD outline**
+     artifact. Only the excerpts you ticked are sent to the provider, and
+     the answer comes back with numbered citations back to those excerpts.
+   - Saved artifacts land as Markdown files in your workspace's
+     `artifacts/` folder — they're yours, not locked into the app.
+
+## Other commands
 
 ```bash
-npm run build      # production build
-npm run typecheck   # TypeScript project-wide check
+npm run build       # production build (main, preload, renderer)
+npm run typecheck   # TypeScript check across the whole project
 ```
+
+## What's on disk
+
+A workspace is just a folder you chose, plus:
+
+```
+your-workspace/
+  product-ide.json     # workspace metadata
+  sources.json          # list of source files you've added (referenced in place, not copied)
+  .product-ide/          # rebuildable local search index — safe to delete
+    index.sqlite
+  artifacts/              # Markdown files you've saved from the Assistant panel
+```
+
+Your AI provider API key is **not** stored in the workspace — it's kept in
+your OS's own credential store (Keychain on macOS, Credential Manager on
+Windows). See [PRIVACY.md](PRIVACY.md) for details.
 
 ## Layout
 
 ```
 src/
-  main/        Electron main process: workspace lifecycle, SQLite+FTS5, IPC handlers
+  main/        Electron main process: workspace lifecycle, SQLite+FTS5, AI provider calls, IPC handlers
   preload/     contextBridge — the only surface the renderer can reach into main with
-  renderer/    React UI (workspace picker, source list, search panel)
+  renderer/    React UI (workspace picker, source list, search, assistant panel)
   shared/      IPC channel names and payload types shared by main/preload/renderer
-decisions/     architecture decision notes
+decisions/     architecture decision notes — read these before changing security-sensitive code
 ```
 
-A workspace folder (anywhere on disk, user-chosen) gets:
+## Contributing
 
-```
-your-workspace/
-  product-ide.json   # workspace metadata
-  sources.json        # source path manifest
-  .product-ide/        # rebuildable cache — safe to delete (index.sqlite lives here)
-```
+See [CONTRIBUTING.md](CONTRIBUTING.md). Found a security issue? See
+[SECURITY.md](SECURITY.md) instead of opening a public issue.
+
+## License
+
+[MIT](LICENSE)
