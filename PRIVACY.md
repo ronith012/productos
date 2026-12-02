@@ -19,11 +19,14 @@ if the discrepancy is itself a security/privacy issue).
   and status, stored in the workspace folder you chose.
 - **Saved artifacts** (`<workspace>/artifacts/*.md`) — Markdown files you
   explicitly saved from the Assistant panel.
-- **Your AI provider API key**, if you add one. It's encrypted using your
-  operating system's own credential store (Keychain on macOS, Credential
-  Manager on Windows, libsecret on Linux) via Electron's `safeStorage` API.
-  It is never written into a workspace file, a log, or an error message
-  shown in the UI.
+- **Your AI provider API key(s)**, if you add any. Each provider's key is
+  stored separately — adding a key for one provider never exposes it to, or
+  overwrites, another's — and encrypted using your operating system's own
+  credential store (Keychain on macOS, Credential Manager on Windows,
+  libsecret on Linux) via Electron's `safeStorage` API. It is never written
+  into a workspace file, a log, or an error message shown in the UI. Which
+  provider is currently selected is stored app-wide (not per-workspace) in
+  plain JSON, since a provider name isn't a secret.
 - **Local search queries.** Typing in the Search panel, or in the context
   picker used by Chat/Artifacts, never makes a network request — it's a
   SQL query against your local index.
@@ -36,8 +39,9 @@ actions:
 - Clicking **Ask** in the Chat tab.
 - Clicking **Generate** in the Artifacts tab.
 
-When you do, exactly the following is sent to the provider you've
-configured (currently: Anthropic) over HTTPS, from the app's main process:
+When you do, exactly the following is sent to whichever provider you've
+selected (Anthropic or OpenAI — picked in the Assistant panel's provider
+settings) over HTTPS, from the app's main process:
 
 - The excerpts you explicitly selected via the context picker checkboxes —
   nothing you didn't tick, and nothing selected automatically on your

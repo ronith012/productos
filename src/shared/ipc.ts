@@ -51,6 +51,12 @@ export interface ProviderStatus {
   encryptionAvailable: boolean
 }
 
+export interface ProviderInfo {
+  id: string
+  displayName: string
+  defaultModel: string
+}
+
 export interface CitationRef {
   n: number
   chunkId: string
@@ -112,6 +118,8 @@ export interface ProductOSApi {
   search(query: string, limit?: number): Promise<SearchResultItem[]>
 
   getProviderStatus(): Promise<ProviderStatus>
+  listProviders(): Promise<ProviderInfo[]>
+  setSelectedProvider(providerId: string): Promise<ProviderStatus>
   setApiKey(apiKey: string): Promise<void>
   clearApiKey(): Promise<void>
   ask(question: string, chunkIds: string[]): Promise<AskResult>
@@ -138,6 +146,8 @@ export const IPC_CHANNELS = {
   search: 'context:search',
 
   getProviderStatus: 'ai:getProviderStatus',
+  listProviders: 'ai:listProviders',
+  setSelectedProvider: 'ai:setSelectedProvider',
   setApiKey: 'ai:setApiKey',
   clearApiKey: 'ai:clearApiKey',
   ask: 'ai:ask',

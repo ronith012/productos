@@ -6,7 +6,7 @@ import { app } from 'electron'
 import AdmZip from 'adm-zip'
 import { WorkspaceDb } from './db'
 import { extractAndChunk, isSupported, classifyType } from './indexer'
-import { DEFAULT_PROVIDER_ID, getProvider } from './ai'
+import { DEFAULT_PROVIDER_ID, getProvider, isKnownProvider, listProviders } from './ai'
 import { buildArtifactPrompt, buildChatPrompt, listArtifactTypes, type EvidenceItem } from './ai/prompts'
 import { clearApiKey, encryptionAvailable, getApiKey, hasApiKey, setApiKey } from './secrets'
 import type {
@@ -15,6 +15,7 @@ import type {
   ArtifactTypeInfo,
   AskResult,
   GenerateArtifactResult,
+  ProviderInfo,
   ProviderStatus,
   RescanSummary,
   SaveArtifactInput,
@@ -26,6 +27,11 @@ import type {
 const METADATA_FILE = 'product-ide.json'
 const SOURCES_FILE = 'sources.json'
 const RECENT_WORKSPACES_FILE = 'recent-workspaces.json'
+const APP_SETTINGS_FILE = 'app-settings.json'
+
+interface AppSettings {
+  selectedProviderId?: string
+}
 
 // Never walk into these when a user drags in a whole folder; MVP requirement
 // is "do not crawl the whole disk."
@@ -249,7 +255,7 @@ export class Workspace {
   // preview before clicking "Ask" — the network call can never include
   // evidence the user did not already inspect.
   async ask(question: string, chunkIds: string[]): Promise<AskResult> {
-    const provider = getProvider(DEFAULT_PROVIDER_ID)
+    const provider = getProvider(await getSelectedProviderId())
     const apiKey = await getApiKey(provider.id)
     if (!apiKey) throw new Error(`No API key configured for ${provider.displayName}.`)
 
@@ -276,7 +282,7 @@ export class Workspace {
   }
 
   async generateArtifact(type: string, topic: string, chunkIds: string[]): Promise<GenerateArtifactResult> {
-    const provider = getProvider(DEFAULT_PROVIDER_ID)
+    const provider = getProvider(await getSelectedProviderId())
     const apiKey = await getApiKey(provider.id)
     if (!apiKey) throw new Error(`No API key configured for ${provider.displayName}.`)
 
@@ -490,6 +496,39 @@ export async function getRecentWorkspaces(): Promise<string[]> {
   }
 }
 
+// App-wide, not workspace-scoped (like API keys) — which provider you've
+// chosen isn't part of any one product context, and plain JSON is fine
+// since a provider id is not a secret.
+async function readAppSettings(): Promise<AppSettings> {
+  const file = join(app.getPath('userData'), APP_SETTINGS_FILE)
+  if (!existsSync(file)) return {}
+  try {
+    return JSON.parse(await readFile(file, 'utf-8'))
+  } catch {
+    return {}
+  }
+}
+
+async function writeAppSettings(settings: AppSettings): Promise<void> {
+  mkdirSync(app.getPath('userData'), { recursive: true })
+  await writeFile(join(app.getPath('userData'), APP_SETTINGS_FILE), JSON.stringify(settings, null, 2), 'utf-8')
+}
+
+async function getSelectedProviderId(): Promise<string> {
+  const { selectedProviderId } = await readAppSettings()
+  return selectedProviderId && isKnownProvider(selectedProviderId) ? selectedProviderId : DEFAULT_PROVIDER_ID
+}
+
+export async function setSelectedProvider(providerId: string): Promise<ProviderStatus> {
+  if (!isKnownProvider(providerId)) throw new Error(`Unknown AI provider: ${providerId}`)
+  await writeAppSettings({ ...(await readAppSettings()), selectedProviderId: providerId })
+  return getProviderStatus()
+}
+
+export function listAvailableProviders(): ProviderInfo[] {
+  return listProviders().map((p) => ({ id: p.id, displayName: p.displayName, defaultModel: p.defaultModel }))
+}
+
 // Minimal parser for the flat `key: "value"` frontmatter saveArtifact writes;
 // not a general YAML parser, just enough to read back title/type/createdAt
 // for the artifact list.
@@ -511,7 +550,7 @@ function parseFrontmatter(raw: string): { title?: string; type?: string; created
 }
 
 export async function getProviderStatus(): Promise<ProviderStatus> {
-  const provider = getProvider(DEFAULT_PROVIDER_ID)
+  const provider = getProvider(await getSelectedProviderId())
   return {
     providerId: provider.id,
     providerName: provider.displayName,
@@ -522,9 +561,9 @@ export async function getProviderStatus(): Promise<ProviderStatus> {
 }
 
 export async function setProviderApiKey(apiKey: string): Promise<void> {
-  await setApiKey(DEFAULT_PROVIDER_ID, apiKey)
+  await setApiKey(await getSelectedProviderId(), apiKey)
 }
 
 export async function clearProviderApiKey(): Promise<void> {
-  await clearApiKey(DEFAULT_PROVIDER_ID)
+  await clearApiKey(await getSelectedProviderId())
 }

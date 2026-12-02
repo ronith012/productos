@@ -21,6 +21,8 @@ const api: ProductOSApi = {
   search: (query, limit) => ipcRenderer.invoke(IPC_CHANNELS.search, query, limit),
 
   getProviderStatus: () => ipcRenderer.invoke(IPC_CHANNELS.getProviderStatus),
+  listProviders: () => ipcRenderer.invoke(IPC_CHANNELS.listProviders),
+  setSelectedProvider: (providerId) => ipcRenderer.invoke(IPC_CHANNELS.setSelectedProvider, providerId),
   setApiKey: (apiKey) => ipcRenderer.invoke(IPC_CHANNELS.setApiKey, apiKey),
   clearApiKey: () => ipcRenderer.invoke(IPC_CHANNELS.clearApiKey),
   ask: (question, chunkIds) => ipcRenderer.invoke(IPC_CHANNELS.ask, question, chunkIds),

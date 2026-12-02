@@ -35,9 +35,11 @@ This opens the ProductOS window with hot reload on the UI. From there:
 3. **Search.** Use the Search panel to run a local, offline keyword search
    over everything you've indexed. Results cite the file and section they
    came from.
-4. **(Optional) Ask grounded questions.** Open the Assistant panel. Adding
-   an API key is optional and can be done any time — search and source
-   management work without one. If you add a key:
+4. **(Optional) Ask grounded questions.** Open the Assistant panel. Pick a
+   provider (Anthropic or OpenAI) and add its API key — optional, and can be
+   done any time; search and source management work without one. Each
+   provider keeps its own key, so switching providers never loses the other
+   one's. If you add a key:
    - Search for relevant excerpts the same way you did above, and tick the
      ones you want to include as context.
    - Ask a question, or generate a **problem brief** / **PRD outline**
