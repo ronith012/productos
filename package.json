@@ -14,7 +14,8 @@
     "typecheck": "tsc --noEmit -p tsconfig.node.json && tsc --noEmit -p tsconfig.web.json",
     "dist:mac": "npm run build && electron-builder --mac --publish never",
     "dist:win": "npm run build && electron-builder --win --publish never",
-    "eval:retrieval": "node eval/run-eval.cjs"
+    "eval:retrieval": "node eval/run-eval.cjs",
+    "bench:perf": "node bench/run-bench.cjs"
   },
   "dependencies": {
     "adm-zip": "^0.6.1",

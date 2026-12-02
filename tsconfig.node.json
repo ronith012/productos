@@ -1,5 +1,12 @@
 {
-  "include": ["electron.vite.config.*", "src/main/**/*", "src/preload/**/*", "src/shared/**/*", "eval/**/*.ts"],
+  "include": [
+    "electron.vite.config.*",
+    "src/main/**/*",
+    "src/preload/**/*",
+    "src/shared/**/*",
+    "eval/**/*.ts",
+    "bench/**/*.ts"
+  ],
   "compilerOptions": {
     "composite": true,
     "target": "ES2022",
