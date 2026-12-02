@@ -29,3 +29,11 @@ jobs:
 
       - name: Build
         run: npm run build
+
+      - name: Package (unsigned preview build)
+        run: npm run dist:mac
+        if: runner.os == 'macOS'
+
+      - name: Package (unsigned preview build)
+        run: npm run dist:win
+        if: runner.os == 'Windows'

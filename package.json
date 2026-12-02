@@ -4,13 +4,16 @@
   "private": true,
   "description": "Desktop IDE for product managers, grounded in a local Product Context Engine.",
   "license": "MIT",
+  "author": "Ronith Bodepudi",
   "main": "./out/main/index.js",
   "type": "commonjs",
   "scripts": {
     "dev": "electron-vite dev",
     "build": "electron-vite build",
     "postinstall": "electron-builder install-app-deps",
-    "typecheck": "tsc --noEmit -p tsconfig.node.json && tsc --noEmit -p tsconfig.web.json"
+    "typecheck": "tsc --noEmit -p tsconfig.node.json && tsc --noEmit -p tsconfig.web.json",
+    "dist:mac": "npm run build && electron-builder --mac --publish never",
+    "dist:win": "npm run build && electron-builder --win --publish never"
   },
   "dependencies": {
     "better-sqlite3": "^11.9.1",

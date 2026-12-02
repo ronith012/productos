@@ -1,0 +1,39 @@
+appId: dev.productos.app
+productName: ProductOS
+copyright: Copyright © 2026 Ronith Bodepudi
+
+directories:
+  output: release
+  buildResources: build
+
+files:
+  - out/**/*
+  - package.json
+  - "!**/*.map"
+
+# better-sqlite3 ships a native .node binary. It must live outside the asar
+# archive — Node can't dlopen a native addon from inside one.
+asarUnpack:
+  - "**/better-sqlite3/**/*"
+
+# No code-signing identity is configured yet (see
+# decisions/0003-unsigned-preview-builds.md). These are explicitly unsigned
+# preview builds: users will see an OS "unidentified developer" warning.
+mac:
+  target:
+    - target: dmg
+      arch: [x64, arm64]
+  category: public.app-category.productivity
+  identity: null
+  hardenedRuntime: false
+  gatekeeperAssess: false
+
+win:
+  target:
+    - target: nsis
+      arch: [x64]
+  signAndEditExecutable: false
+
+nsis:
+  oneClick: false
+  allowToChangeInstallationDirectory: true
