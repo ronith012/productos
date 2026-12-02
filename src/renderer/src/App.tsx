@@ -8,9 +8,20 @@ import { AssistantPanel } from './components/AssistantPanel'
 export function App(): JSX.Element {
   const [workspace, setWorkspace] = useState<WorkspaceInfo | null>(null)
   const [sourcesVersion, setSourcesVersion] = useState(0)
+  const [exportStatus, setExportStatus] = useState<string | null>(null)
 
   if (!workspace) {
     return <WorkspacePicker onOpened={setWorkspace} />
+  }
+
+  async function exportWorkspace(): Promise<void> {
+    setExportStatus(null)
+    try {
+      const path = await window.productOS.exportWorkspace()
+      if (path) setExportStatus(`Saved to ${path}`)
+    } catch (err) {
+      setExportStatus(err instanceof Error ? err.message : String(err))
+    }
   }
 
   return (
@@ -20,7 +31,11 @@ export function App(): JSX.Element {
           <strong>{workspace.name}</strong>
           <span className="muted"> — {workspace.path}</span>
         </div>
-        <button onClick={() => setWorkspace(null)}>Switch workspace</button>
+        <div className="header-actions">
+          {exportStatus && <span className="muted">{exportStatus}</span>}
+          <button onClick={exportWorkspace}>Export workspace…</button>
+          <button onClick={() => setWorkspace(null)}>Switch workspace</button>
+        </div>
       </header>
       <main className="app-main">
         <SourceList onChange={() => setSourcesVersion((v) => v + 1)} />

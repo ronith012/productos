@@ -24,6 +24,12 @@ body {
   background: #fff;
 }
 
+.header-actions {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
 .app-main {
   display: flex;
   flex: 1;

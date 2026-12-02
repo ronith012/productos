@@ -9,6 +9,8 @@ const api: ProductOSApi = {
   createWorkspace: (dirPath) => ipcRenderer.invoke(IPC_CHANNELS.createWorkspace, dirPath),
   openWorkspace: (dirPath) => ipcRenderer.invoke(IPC_CHANNELS.openWorkspace, dirPath),
   getRecentWorkspaces: () => ipcRenderer.invoke(IPC_CHANNELS.getRecentWorkspaces),
+  exportWorkspace: () => ipcRenderer.invoke(IPC_CHANNELS.exportWorkspace),
+  importWorkspace: () => ipcRenderer.invoke(IPC_CHANNELS.importWorkspace),
 
   pickSourcePaths: () => ipcRenderer.invoke(IPC_CHANNELS.pickSourcePaths),
   addSources: (paths) => ipcRenderer.invoke(IPC_CHANNELS.addSources, paths),

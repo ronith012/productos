@@ -100,6 +100,8 @@ export interface ProductOSApi {
   createWorkspace(dirPath: string): Promise<WorkspaceInfo>
   openWorkspace(dirPath: string): Promise<WorkspaceInfo>
   getRecentWorkspaces(): Promise<string[]>
+  exportWorkspace(): Promise<string | null>
+  importWorkspace(): Promise<WorkspaceInfo | null>
 
   pickSourcePaths(): Promise<string[]>
   addSources(paths: string[]): Promise<AddSourcesResult>
@@ -126,6 +128,8 @@ export const IPC_CHANNELS = {
   createWorkspace: 'workspace:create',
   openWorkspace: 'workspace:open',
   getRecentWorkspaces: 'workspace:recent',
+  exportWorkspace: 'workspace:export',
+  importWorkspace: 'workspace:import',
   pickSourcePaths: 'sources:pickPaths',
   addSources: 'sources:add',
   listSources: 'sources:list',

@@ -17,6 +17,7 @@
     "eval:retrieval": "node eval/run-eval.cjs"
   },
   "dependencies": {
+    "adm-zip": "^0.6.1",
     "better-sqlite3": "^11.9.1",
     "pdf-parse": "^1.1.1",
     "react": "^18.3.1",

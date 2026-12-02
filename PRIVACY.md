@@ -69,6 +69,23 @@ what you explicitly selected for that one request.
   This reduces, but does not eliminate, the risk that a source file could
   attempt to manipulate a model's response.
 
+## Exporting or restoring a workspace
+
+"Export workspace…" writes a portable `.zip` containing workspace metadata
+(`product-ide.json`), the source list (`sources.json`, paths and status
+only), and saved artifacts (`artifacts/*.md`). It never includes your
+source files themselves (they stay wherever they already live on disk) and
+never includes the local search index (`.product-ide/`), since that's
+disposable and gets rebuilt automatically the next time the workspace is
+opened — including right after a restore. This file never leaves your
+device unless you explicitly move or share it yourself; ProductOS does not
+upload it anywhere.
+
+"Restore from a backup…" extracts that zip into a new, empty folder you
+choose and re-indexes it. If a source file's original path no longer
+exists on the machine you restore to, that source is skipped during
+re-indexing — the same reconciliation behavior as a normal rescan.
+
 ## Removing your data
 
 - Remove a source from the Sources panel to delete its indexed content from

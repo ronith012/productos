@@ -79,6 +79,35 @@ function registerIpcHandlers(): void {
 
   ipcMain.handle(IPC_CHANNELS.getRecentWorkspaces, async () => getRecentWorkspaces())
 
+  ipcMain.handle(IPC_CHANNELS.exportWorkspace, async () => {
+    const workspace = requireWorkspace()
+    const result = await dialog.showSaveDialog({
+      defaultPath: `${workspace.info().name}-backup.zip`,
+      filters: [{ name: 'ProductOS backup', extensions: ['zip'] }]
+    })
+    if (result.canceled || !result.filePath) return null
+    await workspace.exportToArchive(result.filePath)
+    return result.filePath
+  })
+
+  ipcMain.handle(IPC_CHANNELS.importWorkspace, async () => {
+    const archiveResult = await dialog.showOpenDialog({
+      properties: ['openFile'],
+      filters: [{ name: 'ProductOS backup', extensions: ['zip'] }]
+    })
+    if (archiveResult.canceled || archiveResult.filePaths.length === 0) return null
+
+    const destinationResult = await dialog.showOpenDialog({
+      properties: ['openDirectory', 'createDirectory'],
+      title: 'Choose an empty folder to restore into'
+    })
+    if (destinationResult.canceled || destinationResult.filePaths.length === 0) return null
+
+    activeWorkspace?.close()
+    activeWorkspace = await Workspace.importFromArchive(archiveResult.filePaths[0], destinationResult.filePaths[0])
+    return activeWorkspace.info()
+  })
+
   ipcMain.handle(IPC_CHANNELS.pickSourcePaths, async () => {
     const result = await dialog.showOpenDialog({
       properties: ['openFile', 'openDirectory', 'multiSelections']

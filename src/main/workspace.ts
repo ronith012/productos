@@ -3,6 +3,7 @@ import { readFile, writeFile, stat, readdir } from 'node:fs/promises'
 import { existsSync, mkdirSync } from 'node:fs'
 import { join, relative, basename, extname } from 'node:path'
 import { app } from 'electron'
+import AdmZip from 'adm-zip'
 import { WorkspaceDb } from './db'
 import { extractAndChunk, isSupported, classifyType } from './indexer'
 import { DEFAULT_PROVIDER_ID, getProvider } from './ai'
@@ -80,8 +81,81 @@ export class Workspace {
     }
     const metadata = JSON.parse(await readFile(metadataPath, 'utf-8')) as WorkspaceMetadata
     const db = new WorkspaceDb(dir)
+    const workspace = new Workspace(dir, metadata, db)
+    // .product-ide/ is documented as disposable and rebuildable (PRIVACY.md):
+    // if it's missing or was just freshly created — deleted by the user, or
+    // this workspace was restored from an export that deliberately excludes
+    // the cache — re-populate it from sources.json rather than silently
+    // showing an empty source list for files that are still on disk.
+    if (db.listSources().length === 0) {
+      await workspace.rebuildIndexFromManifest()
+    }
     await rememberRecentWorkspace(dir)
-    return new Workspace(dir, metadata, db)
+    return workspace
+  }
+
+  // Extracts a previously exported archive into a fresh directory and opens
+  // it. Refuses to extract into a directory that already looks like a
+  // workspace (has product-ide.json) or already has files in it, so a
+  // restore can never silently overwrite an existing workspace or clutter a
+  // folder the user didn't intend to use for this.
+  static async importFromArchive(archivePath: string, destinationDir: string): Promise<Workspace> {
+    if (existsSync(join(destinationDir, METADATA_FILE))) {
+      throw new Error('That folder already contains a ProductOS workspace.')
+    }
+    mkdirSync(destinationDir, { recursive: true })
+    const existingEntries = await readdir(destinationDir)
+    if (existingEntries.length > 0) {
+      throw new Error('Choose an empty folder to restore into.')
+    }
+    const zip = new AdmZip(archivePath)
+    zip.extractAllTo(destinationDir, false)
+    return Workspace.open(destinationDir)
+  }
+
+  // Exports workspace metadata, the source manifest, and saved artifacts —
+  // never the referenced source files themselves (they live outside the
+  // workspace and are the user's own data elsewhere) and never
+  // .product-ide/ (disposable cache; rebuilt on next open via
+  // rebuildIndexFromManifest). See decisions/0006-backup-export.md.
+  async exportToArchive(destinationZipPath: string): Promise<void> {
+    const zip = new AdmZip()
+    zip.addLocalFile(join(this.dir, METADATA_FILE))
+    const sourcesManifestPath = join(this.dir, SOURCES_FILE)
+    if (existsSync(sourcesManifestPath)) zip.addLocalFile(sourcesManifestPath)
+    const artifactsDir = join(this.dir, 'artifacts')
+    if (existsSync(artifactsDir)) zip.addLocalFolder(artifactsDir, 'artifacts')
+    zip.addFile(
+      'export-manifest.json',
+      Buffer.from(
+        JSON.stringify(
+          { schemaVersion: 1, exportedAt: new Date().toISOString(), workspaceName: this.metadata.name },
+          null,
+          2
+        )
+      )
+    )
+    zip.writeZip(destinationZipPath)
+  }
+
+  // Re-indexes every path recorded in sources.json. Safe to call on a
+  // workspace with an already-populated index (addSources reconciles by
+  // path), but its real job is recovering from an empty index: after
+  // deleting .product-ide/, or after importFromArchive restores workspace
+  // metadata without the (deliberately excluded) index.
+  async rebuildIndexFromManifest(): Promise<void> {
+    const manifestPath = join(this.dir, SOURCES_FILE)
+    if (!existsSync(manifestPath)) return
+    let entries: SourcesManifestEntry[]
+    try {
+      entries = (JSON.parse(await readFile(manifestPath, 'utf-8')) as { sources?: SourcesManifestEntry[] })
+        .sources ?? []
+    } catch {
+      return
+    }
+    const paths = entries.filter((e) => !e.excluded).map((e) => e.path)
+    if (paths.length === 0) return
+    await this.addSources(paths)
   }
 
   info(): WorkspaceInfo {

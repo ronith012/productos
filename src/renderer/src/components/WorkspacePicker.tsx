@@ -40,6 +40,19 @@ export function WorkspacePicker({
     }
   }
 
+  async function importBackup(): Promise<void> {
+    setError(null)
+    setBusy(true)
+    try {
+      const workspace = await window.productOS.importWorkspace()
+      if (workspace) onOpened(workspace)
+    } catch (err) {
+      setError(err instanceof Error ? err.message : String(err))
+    } finally {
+      setBusy(false)
+    }
+  }
+
   return (
     <div className="picker">
       <h1>ProductOS</h1>
@@ -49,6 +62,9 @@ export function WorkspacePicker({
       </p>
       <button disabled={busy} onClick={createNew}>
         Open or create a workspace folder…
+      </button>
+      <button disabled={busy} onClick={importBackup}>
+        Restore from a backup…
       </button>
       {recent.length > 0 && (
         <div className="recent">

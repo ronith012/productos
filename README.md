@@ -45,6 +45,13 @@ This opens the ProductOS window with hot reload on the UI. From there:
      the answer comes back with numbered citations back to those excerpts.
    - Saved artifacts land as Markdown files in your workspace's
      `artifacts/` folder — they're yours, not locked into the app.
+5. **(Optional) Back up or move a workspace.** Click "Export workspace…" to
+   save a portable `.zip` (workspace metadata, the source list, and saved
+   artifacts — not the source files themselves, which stay wherever they
+   already live on disk, and not the local search index, which is
+   disposable and gets rebuilt automatically). From the start screen,
+   "Restore from a backup…" extracts that zip into a new, empty folder and
+   re-indexes it from the restored source list.
 
 ## Other commands
 
