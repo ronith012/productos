@@ -1,0 +1,12 @@
+node_modules/
+out/
+dist/
+*.log
+.DS_Store
+*.tsbuildinfo
+
+# Local workspaces created while developing/testing the app
+/workspaces/
+*.sqlite
+*.sqlite-journal
+*.sqlite-wal
