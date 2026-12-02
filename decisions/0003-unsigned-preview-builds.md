@@ -45,11 +45,20 @@ machine or CI.
 
 ## Open follow-up
 
-- No release workflow (tag → build → attach installers to a GitHub
-  Release with checksums) exists yet; CI only verifies packaging
-  succeeds.
 - Revisit `identity`/`signAndEditExecutable` once Developer ID / Windows
   signing certificates exist.
+
+## Release workflow
+
+`.github/workflows/release.yml` triggers on pushing a `v*.*.*` tag:
+builds and packages on `macos-latest` and `windows-latest`, uploads the
+resulting `.dmg`/`.exe` as build artifacts, then a final job downloads
+them, computes a `SHA256SUMS.txt`, and publishes a GitHub Release
+(`gh release create`) with the installers and checksums attached. The
+release notes point at this document so users understand the
+unsigned-build warning before they open the installer. `ci.yml`'s
+per-push packaging step remains a separate smoke test and does not
+publish anything.
 
 ## App icon
 
