@@ -24,6 +24,7 @@ mac:
     - target: dmg
       arch: [x64, arm64]
   category: public.app-category.productivity
+  icon: build/icon.icns
   identity: null
   hardenedRuntime: false
   gatekeeperAssess: false
@@ -32,6 +33,7 @@ win:
   target:
     - target: nsis
       arch: [x64]
+  icon: build/icon.ico
   signAndEditExecutable: false
 
 nsis:

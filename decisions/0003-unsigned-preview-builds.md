@@ -45,11 +45,17 @@ machine or CI.
 
 ## Open follow-up
 
-- No app icon is set yet (`electron-builder` falls back to the default
-  Electron icon) — cosmetic, not blocking, but worth fixing before any
-  real preview distribution.
 - No release workflow (tag → build → attach installers to a GitHub
   Release with checksums) exists yet; CI only verifies packaging
   succeeds.
 - Revisit `identity`/`signAndEditExecutable` once Developer ID / Windows
   signing certificates exist.
+
+## App icon
+
+A custom icon lives at `build/icon.png` (1024×1024 source), with
+`build/icon.icns` (macOS) and `build/icon.ico` (Windows) generated from
+it and referenced explicitly via `mac.icon` / `win.icon` in
+`electron-builder.yml`. Verified by building the macOS DMG locally and
+confirming `CFBundleIconFile` in the packaged `.app`'s `Info.plist`
+points at the custom `icon.icns`, and that it renders correctly.
