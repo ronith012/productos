@@ -3,6 +3,7 @@
   "version": "0.1.0",
   "private": true,
   "description": "Desktop IDE for product managers, grounded in a local Product Context Engine.",
+  "license": "MIT",
   "main": "./out/main/index.js",
   "type": "commonjs",
   "scripts": {

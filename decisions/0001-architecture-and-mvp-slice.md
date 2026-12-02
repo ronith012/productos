@@ -44,7 +44,10 @@ chunks and FTS rows).
 
 ## Open questions carried forward (see spec §11)
 
-Product name/trademark clearance, OSS license choice, first AI provider,
-whether to default to local embeddings, final OS/signing matrix, and whether
-sources are referenced in place vs. copied (currently: referenced in place,
-matching the spec's default recommendation).
+Product name/trademark clearance, first AI provider, whether to default to
+local embeddings, final OS/signing matrix, and whether sources are
+referenced in place vs. copied (currently: referenced in place, matching the
+spec's default recommendation).
+
+**OSS license: resolved.** MIT, chosen for simplicity and to keep friction
+low for others to adopt or fork. See `LICENSE`.
