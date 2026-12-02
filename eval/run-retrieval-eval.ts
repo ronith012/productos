@@ -32,7 +32,7 @@ const RECALL_TARGET = 0.8
 async function buildEvalWorkspace(): Promise<{ db: WorkspaceDb; dir: string }> {
   const dir = mkdtempSync(join(tmpdir(), 'productos-eval-'))
   const db = new WorkspaceDb(dir)
-  const files = readdirSync(CORPUS_DIR).filter((f) => f.endsWith('.md'))
+  const files = readdirSync(CORPUS_DIR).filter((f) => f.endsWith('.md') || f.endsWith('.pdf'))
   for (const file of files) {
     const path = join(CORPUS_DIR, file)
     const sourceId = randomUUID()

@@ -29,9 +29,9 @@ This opens the ProductOS window with hot reload on the UI. From there:
 1. **Open or create a workspace.** Pick any folder on disk — ProductOS
    stores a small amount of metadata inside it (see below) but never
    touches anything else on your machine.
-2. **Add sources.** Click "Add sources" and pick `.md` or `.txt` files (PDF
-   support is tracked but not implemented yet). They're indexed locally
-   into a SQLite full-text index — no network call happens here.
+2. **Add sources.** Click "Add sources" and pick `.md`, `.txt`, or `.pdf`
+   files. They're indexed locally into a SQLite full-text index — no network
+   call happens here.
 3. **Search.** Use the Search panel to run a local, offline keyword search
    over everything you've indexed. Results cite the file and section they
    came from.

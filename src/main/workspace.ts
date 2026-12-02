@@ -314,7 +314,7 @@ export class Workspace {
         modified_time: modifiedTime,
         status: 'unsupported',
         last_indexed_time: null,
-        error: type === 'pdf' ? 'PDF import is not yet supported in this milestone.' : 'Unsupported file type.'
+        error: 'Unsupported file type.'
       })
       return this.toRecord(id)
     }

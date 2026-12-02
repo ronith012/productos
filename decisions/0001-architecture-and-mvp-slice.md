@@ -29,11 +29,8 @@ chunks and FTS rows).
 
 ## What's deliberately deferred
 
-- **PDF extraction.** Needs a parsing dependency decision (e.g. `pdf-parse`
-  vs. `pdfjs-dist`) and a sandboxing discussion since PDFs can contain active
-  content. Files with a `.pdf` extension are now tracked with status
-  `unsupported` and a clear reason, per the spec's "report clearly, not
-  silently skip" requirement — they are not silently dropped.
+- **PDF extraction: resolved in Phase 4.** `.pdf` is a supported source
+  type now — see `decisions/0005-pdf-extraction.md`.
 - **Semantic/vector retrieval.** Spec treats this as a stretch goal gated by a
   relevance evaluation; lexical FTS5 is the reliable baseline for now.
 - **AI provider integration, BYOK, chat/artifacts.** Entire Phase 2. No

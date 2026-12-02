@@ -106,5 +106,19 @@ export const QUERIES: EvalQuery[] = [
     query: 'why did the pricing page experiments slip in Q4',
     expectedFiles: ['okrs-q4.md'],
     expectedLocationContains: 'Notes on scoring'
+  },
+  {
+    id: 'launch-go-criteria',
+    query: 'what has to be true before we can ship the launch',
+    expectedFiles: ['launch-readiness.pdf'],
+    expectedLocationContains: 'Page 1',
+    notes: 'PDF fixture: tests page-level citation, not a heading.'
+  },
+  {
+    id: 'launch-rollback-owner',
+    query: 'who decides to roll back a bad launch',
+    expectedFiles: ['launch-readiness.pdf'],
+    expectedLocationContains: 'Page 2',
+    notes: 'PDF fixture: tests page-level citation, not a heading.'
   }
 ]

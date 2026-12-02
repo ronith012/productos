@@ -1,6 +1,7 @@
 import { randomUUID } from 'node:crypto'
 import { readFile } from 'node:fs/promises'
 import { extname } from 'node:path'
+import pdfParse from 'pdf-parse'
 
 export interface Chunk {
   id: string
@@ -9,7 +10,7 @@ export interface Chunk {
   text: string
 }
 
-const SUPPORTED_EXTENSIONS = new Set(['.md', '.markdown', '.txt'])
+const SUPPORTED_EXTENSIONS = new Set(['.md', '.markdown', '.txt', '.pdf'])
 const MAX_CHUNK_CHARS = 1500
 
 export function isSupported(path: string): boolean {
@@ -25,11 +26,17 @@ export function classifyType(path: string): string {
 }
 
 // Extracts text and splits it into chunks that preserve structural boundaries
-// (markdown headings, paragraphs) rather than cutting mid-section, per the
-// spec's "avoid mixing unrelated sections" requirement.
+// (markdown headings, paragraphs, PDF pages) rather than cutting mid-section,
+// per the spec's "avoid mixing unrelated sections" requirement.
 export async function extractAndChunk(path: string): Promise<Chunk[]> {
-  const raw = await readFile(path, 'utf-8')
   const type = classifyType(path)
+
+  if (type === 'pdf') {
+    const paragraphs = await extractPdfParagraphs(path)
+    return groupIntoChunks(paragraphs, null)
+  }
+
+  const raw = await readFile(path, 'utf-8')
   const paragraphs = type === 'markdown' ? splitMarkdown(raw) : splitPlainText(raw)
   // A document's title (its first heading) often carries the words a search
   // would use, even when no section under it literally repeats them (e.g. a
@@ -37,6 +44,39 @@ export async function extractAndChunk(path: string): Promise<Chunk[]> {
   // Fold it into every chunk so title-only matches still surface the doc.
   const title = type === 'markdown' ? findTitle(raw) : null
   return groupIntoChunks(paragraphs, title)
+}
+
+// Tags each paragraph with its page number so search results cite "Page N"
+// for PDFs, same as a heading would for markdown — PDFs have no heading
+// structure extractable this way, but page is the one locator a user can
+// always cross-check against the original document.
+async function extractPdfParagraphs(path: string): Promise<Paragraph[]> {
+  const buffer = await readFile(path)
+  const pages: string[] = []
+  await pdfParse(buffer, {
+    pagerender: async (pageData: { getTextContent: () => Promise<{ items: Array<{ str: string }> }> }) => {
+      const content = await pageData.getTextContent()
+      const text = content.items.map((item) => item.str).join(' ')
+      pages.push(text)
+      return text
+    }
+  })
+
+  const paragraphs: Paragraph[] = []
+  pages.forEach((pageText, i) => {
+    const pageNumber = i + 1
+    const heading = `Page ${pageNumber}`
+    // A PDF page rarely has reliable paragraph breaks once text items are
+    // joined, so split on blank-ish gaps where possible and fall back to
+    // the whole page as one paragraph.
+    const parts = pageText
+      .split(/\s{4,}/)
+      .map((p) => p.trim())
+      .filter((p) => p.length > 0)
+    if (parts.length === 0) return
+    for (const part of parts) paragraphs.push({ heading, text: part })
+  })
+  return paragraphs
 }
 
 function findTitle(raw: string): string | null {
