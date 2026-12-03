@@ -58,9 +58,19 @@ about. Each test gets its own temp `userData` dir and busts
 `workspace.ts`/`secrets.ts`'s own module-cache entries so settings don't
 leak between tests.
 
+**Also added:** `tests/ai-adapters.test.ts` (8 cases) for the two
+`ProviderAdapter` implementations (`decisions/0007`), mocking
+`globalThis.fetch` rather than needing any Electron stub -- neither
+`anthropic.ts` nor `openai.ts` touches `electron`. Covers each adapter's
+request shaping (API key placement, where the system prompt goes --
+top-level for Anthropic, folded into `messages` for OpenAI -- `max_tokens`
+defaulting), response parsing, and specifically the "never surface the API
+key in an error" redaction both adapters' error handling promises in a
+comment but had nothing checking.
+
 ## Verification
 
-- `npm test` — all 19 cases pass; confirmed a failing assertion sets a
+- `npm test` — all 27 cases pass; confirmed a failing assertion sets a
   non-zero exit code (the same `process.exitCode` mechanism
   `eval/run-retrieval-eval.ts` already relies on in CI today).
 - `npm run typecheck`, `npm run build`, and `npm run eval:retrieval` all
