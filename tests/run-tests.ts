@@ -4,6 +4,7 @@
 // ELECTRON_RUN_AS_NODE launch eval/ and bench/ use, for the same reason:
 // db.test.ts touches better-sqlite3, a native module built for Electron's
 // Node ABI (see package.json's postinstall).
+import './adapter-permission-audit.test'
 import './ai-adapters.test'
 import './db.test'
 import './indexer.test'

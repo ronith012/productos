@@ -83,9 +83,31 @@ backup/export ("workspace migration and backup restore are exercised on
 representative data") made a permanent, every-PR check instead of a
 one-time verification that only decisions/0006's prose remembers.
 
+**Also added:** `tests/adapter-permission-audit.test.ts` (4 cases), making
+`decisions/0009`'s audit of Phase 4's third acceptance criterion
+("new source/provider adapters cannot bypass permission, disclosure, and
+deletion behavior") permanent and reusable for whatever adapter comes
+next, not just the PDF/OpenAI pair it originally checked:
+
+- **Permission** — greps every `src/main` file for `setInterval`/
+  `setTimeout` (0009's method for proving no AI call can fire without an
+  explicit user action) and asserts `provider.complete()` is only ever
+  called from `workspace.ts`. Static checks, but they catch exactly the
+  regression 0009 was guarding against: a future background sync/polling
+  feature, or a new call site outside `ask()`/`generateArtifact()`.
+- **Deletion** — the PDF source lifecycle 0009 ran as an ad hoc script
+  against the real `eval/corpus/launch-readiness.pdf` fixture (add → index
+  → search → `removeSource` → search again, confirming the chunks are
+  actually gone from `chunks`/`chunks_fts`), now a real test against that
+  same fixture.
+- **Disclosure** — asserts `PRIVACY.md` names every provider
+  `listProviders()` returns, so adding a provider without updating
+  disclosure fails CI instead of silently drifting (0009 checked this by
+  reading `PRIVACY.md` by hand).
+
 ## Verification
 
-- `npm test` — all 34 cases pass; confirmed a failing assertion sets a
+- `npm test` — all 38 cases pass; confirmed a failing assertion sets a
   non-zero exit code (the same `process.exitCode` mechanism
   `eval/run-retrieval-eval.ts` already relies on in CI today).
 - `npm run typecheck`, `npm run build`, and `npm run eval:retrieval` all
