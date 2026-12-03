@@ -80,7 +80,7 @@ export function ArtifactsPanel({ providerStatus }: { providerStatus: ProviderSta
   return (
     <div className="artifacts-panel">
       {!providerStatus?.configured && (
-        <p className="warning">Set an API key above before generating an artifact.</p>
+        <p className="warning">Connect an AI provider above before generating an artifact.</p>
       )}
 
       <label className="field-label" htmlFor="artifact-type">

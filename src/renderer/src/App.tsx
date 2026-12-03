@@ -1,7 +1,7 @@
 import { useCallback, useState } from 'react'
 import type { WorkspaceInfo } from '@shared/ipc'
 import { WorkspacePicker } from './components/WorkspacePicker'
-import { SourceList } from './components/SourceList'
+import { Sidebar } from './components/Sidebar'
 import { SearchPanel } from './components/SearchPanel'
 import { AssistantPanel } from './components/AssistantPanel'
 
@@ -46,11 +46,13 @@ export function App(): JSX.Element {
           <button onClick={() => setWorkspace(null)}>Switch workspace</button>
         </div>
       </header>
-      <main className="app-main">
-        <SourceList onChange={handleSourcesChanged} />
-        <SearchPanel sourcesVersion={sourcesVersion} />
-        <AssistantPanel key={sourcesVersion} />
-      </main>
+      <div className="app-body">
+        <Sidebar workspaceName={workspace.name} onSourcesChanged={handleSourcesChanged} />
+        <main className="app-main">
+          <SearchPanel sourcesVersion={sourcesVersion} />
+          <AssistantPanel key={sourcesVersion} />
+        </main>
+      </div>
     </div>
   )
 }
