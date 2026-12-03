@@ -122,3 +122,47 @@ export const QUERIES: EvalQuery[] = [
     notes: 'PDF fixture: tests page-level citation, not a heading.'
   }
 ]
+
+// Questions nothing in the corpus answers. BM25/FTS always returns its best
+// available match regardless of whether that match is actually relevant —
+// there's no confidence threshold in db.ts's search(), so these aren't
+// scored as recall misses (that would be meaningless: there's no correct
+// file to recall). They exist so the eval reports, for each, what the
+// retriever surfaces and at what score, as a check on whether a user's
+// ContextPicker could be handed a confidently-wrong top result for a
+// question the workspace doesn't cover. This is the retrieval-side half of
+// the MVP's "detect unsupported answers" measure — the AI-answer half (does
+// the model say "I don't know" rather than fabricate) needs a live model
+// call and is instead covered by Task 5 of the Phase 0 PM test plan.
+export const NEGATIVE_QUERIES: EvalQuery[] = [
+  {
+    id: 'negative-parental-leave',
+    query: 'what is our parental leave policy',
+    expectedFiles: [],
+    notes: 'No HR/policy doc in the corpus.'
+  },
+  {
+    id: 'negative-oncall-rotation',
+    query: 'what is the engineering on-call rotation schedule',
+    expectedFiles: [],
+    notes: 'OKRs mention on-call pages, not a rotation schedule — a plausible near-miss.'
+  },
+  {
+    id: 'negative-runway',
+    query: 'how much runway do we have left',
+    expectedFiles: [],
+    notes: 'No finance doc in the corpus.'
+  },
+  {
+    id: 'negative-marketing-budget',
+    query: "what's next year's marketing budget",
+    expectedFiles: [],
+    notes: 'No budget doc in the corpus.'
+  },
+  {
+    id: 'negative-legal-contract',
+    query: 'what did legal say about the new vendor contract terms',
+    expectedFiles: [],
+    notes: 'No legal doc in the corpus.'
+  }
+]

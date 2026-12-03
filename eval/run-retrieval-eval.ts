@@ -17,7 +17,7 @@ import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { WorkspaceDb } from '../src/main/db'
 import { classifyType, extractAndChunk } from '../src/main/indexer'
-import { QUERIES } from './queries'
+import { NEGATIVE_QUERIES, QUERIES } from './queries'
 
 const CORPUS_DIR = join(__dirname, 'corpus')
 const TOP_K = 5
@@ -123,6 +123,25 @@ function main(): void {
       if (sectionMisses.length > 0) {
         console.log(`\nSection-level misses (right file, wrong heading):`)
         for (const m of sectionMisses) console.log(m)
+      }
+
+      // Not scored against recall/MRR (there's no correct file to recall) —
+      // reported so a drop in top-1 score, or a surprising top hit, is
+      // visible rather than silently returned to a user's ContextPicker.
+      // See the comment above NEGATIVE_QUERIES in queries.ts.
+      if (NEGATIVE_QUERIES.length > 0) {
+        console.log(`\nUnanswerable queries (${NEGATIVE_QUERIES.length}, not scored — for manual review):`)
+        for (const q of NEGATIVE_QUERIES) {
+          const results = db.search(q.query, 1)
+          const top = results[0]
+          console.log(
+            `  [${q.id}] "${q.query}" -> top result: ` +
+              (top
+                ? `${top.relative_path} (score ${top.score.toFixed(3)}, section "${top.location ?? '(none)'}")`
+                : 'none') +
+              (q.notes ? ` (note: ${q.notes})` : '')
+          )
+        }
       }
 
       if (recallAtK < RECALL_TARGET) {
