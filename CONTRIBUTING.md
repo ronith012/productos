@@ -20,6 +20,7 @@ reads or writes outside the active workspace folder.
 npm install
 npm run dev        # Electron app with renderer hot reload
 npm run typecheck  # tsc --noEmit across main + renderer
+npm test           # unit tests for db/indexer/workspace/AI adapters (tests/)
 npm run build      # production build (main, preload, renderer)
 ```
 
@@ -49,8 +50,12 @@ Changes here get extra scrutiny:
 
 - Keep PRs scoped to one change. Note what you tested and how (including
   any you couldn't test, e.g. a real AI call without a key).
-- `npm run typecheck` and `npm run build` must pass — CI checks both on
-  macOS and Windows.
+- `npm run typecheck`, `npm test`, `npm run eval:retrieval`, and
+  `npm run build` must all pass — CI checks all four on macOS and Windows.
+  If your change touches `src/main/db.ts`, `src/main/indexer.ts`, provider
+  adapters, or workspace settings, add or update a case in `tests/` rather
+  than relying on the retrieval eval or a one-off script to catch a
+  regression.
 - Update or add a decision record under `decisions/` for any non-obvious
   architectural choice or trade-off, not just a changelog entry.
 

@@ -60,6 +60,9 @@ This opens the ProductOS window with hot reload on the UI. From there:
 ```bash
 npm run build       # production build (main, preload, renderer)
 npm run typecheck   # TypeScript check across the whole project
+npm test            # unit tests (tests/) for the core indexing/storage/AI logic
+npm run eval:retrieval  # retrieval quality against a fixed evaluation set
+npm run bench:perf      # indexing/search performance on a synthetic corpus
 ```
 
 ## What's on disk
