@@ -5,7 +5,8 @@
     "src/preload/**/*",
     "src/shared/**/*",
     "eval/**/*.ts",
-    "bench/**/*.ts"
+    "bench/**/*.ts",
+    "tests/**/*.ts"
   ],
   "compilerOptions": {
     "composite": true,
