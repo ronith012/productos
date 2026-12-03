@@ -99,8 +99,9 @@ the existing `pickWorkspaceDirectory`/`pickSourcePaths` pattern.
   machine where the original absolute paths don't exist). A missing source
   is simply skipped during re-indexing, same as an ordinary rescan — not a
   regression from this change, but a real limitation of the "reference
-  files in place" design that a future team/sync feature (Phase 6) would
-  need to address properly.
+  files in place" design that a future team/sync feature (Phase 5, per the
+  spec's renumbering after Phase 5/Product Surface Capture was dropped)
+  would need to address properly.
 - No encryption of the export zip. It contains no secrets (the API key is
   never written to any workspace file, per `PRIVACY.md`), but it does
   contain source paths, status, and artifact content — treat it with the
