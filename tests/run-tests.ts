@@ -7,6 +7,7 @@
 import './ai-adapters.test'
 import './db.test'
 import './indexer.test'
+import './workspace-lifecycle.test'
 import './workspace.test'
 import { runAll } from './harness'
 

@@ -68,9 +68,24 @@ defaulting), response parsing, and specifically the "never surface the API
 key in an error" redaction both adapters' error handling promises in a
 comment but had nothing checking.
 
+**Also added:** `tests/workspace-lifecycle.test.ts` (7 cases), replicating
+every check from `decisions/0006`'s ad hoc backup/restore verification
+against the real `Workspace` class and real files on disk: create → add →
+search; deleting `.product-ide/` and reopening auto-rebuilding the index
+(the exact `PRIVACY.md` claim that script caught as false before the
+`decisions/0006` fix); `exportToArchive` producing a zip with metadata/
+manifest/artifacts and never the disposable cache; `importFromArchive`
+restoring a workspace whose index auto-rebuilds and whose artifact
+survives; both of `importFromArchive`'s refusals (non-empty destination,
+destination that already has a workspace); and `removeSource`/`rescan`
+dropping sources correctly. This is Phase 4's own acceptance criterion for
+backup/export ("workspace migration and backup restore are exercised on
+representative data") made a permanent, every-PR check instead of a
+one-time verification that only decisions/0006's prose remembers.
+
 ## Verification
 
-- `npm test` — all 27 cases pass; confirmed a failing assertion sets a
+- `npm test` — all 34 cases pass; confirmed a failing assertion sets a
   non-zero exit code (the same `process.exitCode` mechanism
   `eval/run-retrieval-eval.ts` already relies on in CI today).
 - `npm run typecheck`, `npm run build`, and `npm run eval:retrieval` all

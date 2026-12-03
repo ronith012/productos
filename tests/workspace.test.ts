@@ -13,6 +13,11 @@
 // calls run in exact textual order with no transpiler import-hoisting to
 // reason about.
 
+// An `export` makes TS treat this file as its own module scope rather than
+// a global script -- otherwise top-level `const`s here collide with same-
+// named `const`s in other require()-only test files compiled together.
+export {}
+
 const assert = require('node:assert/strict')
 const { mkdtempSync, rmSync } = require('node:fs')
 const { tmpdir } = require('node:os')
