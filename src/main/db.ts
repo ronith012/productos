@@ -225,12 +225,20 @@ export class WorkspaceDb {
     if (!sanitized) return []
     // chunks_fts only indexes `text`; chunk id, source id, and location come
     // from `chunks` via the implicit rowid every fts5-with-content() match
-    // carries, not from columns duplicated into the fts index.
-    return this.db
+    // carries, not from columns duplicated into the fts index. `seq` is
+    // selected only to drive the tie-break pass below -- it's not part of
+    // this method's public return shape.
+    //
+    // Fetch more than `limit` rows so the tie-break pass below has
+    // same-source candidates to compare beyond the final cutoff -- a weaker
+    // same-document chunk that should win on a tie-break could otherwise
+    // never make it into the raw BM25 top-N in the first place.
+    const rows = this.db
       .prepare(
         `SELECT
            c.id as chunk_id,
            c.source_id as source_id,
+           c.seq as seq,
            c.location as location,
            c.text as text,
            bm25(chunks_fts) as score,
@@ -243,8 +251,51 @@ export class WorkspaceDb {
          ORDER BY score
          LIMIT ?`
       )
-      .all(sanitized, limit) as any
+      .all(sanitized, Math.max(limit * TIE_BREAK_CANDIDATE_MULTIPLIER, limit)) as any[]
+    return tieBreakSameSourceByPosition(rows).slice(0, limit)
   }
+}
+
+// decisions/0004 and decisions/0019 both documented the same BM25 artifact:
+// a chunk from the wrong section of the right document can out-score the
+// actually-relevant chunk when both share enough vocabulary (title terms,
+// or -- as decisions/0019 found by testing -- coincidental body-text
+// overlap). decisions/0019 tried a heading/body FTS5 column weighting fix
+// and found it doesn't discriminate when the competing chunks share the
+// same heading-prefix. A "prefer the longer chunk on a close tie" rule was
+// tried next and also rejected: swept against eval/retrieval, it fixed the
+// known miss but broke a different, previously-correct query where the
+// already-winning chunk happened to be the *shorter* one (see decisions/0019
+// for both measurements). This is the third attempt: prefer the chunk that
+// appears *earlier* in its document (lower `seq`) on a close tie, on the
+// theory that a PM's question about a topic is more likely answered by
+// whichever section discusses it first than by a later section that only
+// mentions it in passing (e.g. a "Non-goals" or "Dependencies" section
+// restating earlier terms to scope itself out). Verified against
+// eval/retrieval to fix the known miss without regressing any other query
+// before being kept (decisions/0019) -- unlike the previous two attempts.
+//
+// CLOSE_RATIO is a tuning constant chosen by sweeping against
+// eval/retrieval (see decisions/0019), not picked a priori.
+const CLOSE_RATIO = 0.3
+const TIE_BREAK_CANDIDATE_MULTIPLIER = 3
+
+function tieBreakSameSourceByPosition<T extends { source_id: string; seq: number; score: number }>(rows: T[]): T[] {
+  const result = rows.slice()
+  // A single adjacent-pair pass: only consecutive ranked candidates from the
+  // same source are ever compared, so this can't reorder two chunks from
+  // different documents or two chunks separated by a third, unrelated one.
+  for (let i = 0; i < result.length - 1; i++) {
+    const a = result[i]
+    const b = result[i + 1]
+    if (a.source_id !== b.source_id) continue
+    const closeEnough = Math.abs(a.score - b.score) <= CLOSE_RATIO * Math.max(Math.abs(a.score), Math.abs(b.score))
+    if (closeEnough && b.seq < a.seq) {
+      result[i] = b
+      result[i + 1] = a
+    }
+  }
+  return result
 }
 
 // FTS5 MATCH treats quotes, hyphens, and other punctuation as query syntax.
