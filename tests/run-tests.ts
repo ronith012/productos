@@ -6,6 +6,7 @@
 // Node ABI (see package.json's postinstall).
 import './db.test'
 import './indexer.test'
+import './workspace.test'
 import { runAll } from './harness'
 
 runAll()

@@ -44,21 +44,23 @@ Added `tests/`, committed rather than ad hoc:
 - Wired into `package.json` (`npm test`) and into CI as its own step, run
   before the retrieval eval and the build.
 
-**Scope, deliberately left out:** `workspace.ts` and `secrets.ts` both import
-`electron` (`app.getPath`, `safeStorage`) at module load, so testing them
-needs a fake `electron` module injected ahead of that import — the same
-`require.cache` stub the deleted ad hoc scripts used, formalized into a
-reusable test double. That's a reasonable next addition (provider selection
-and API-key storage are exactly the kind of logic worth a permanent
-regression check too), but it's a separate, slightly more involved piece of
-plumbing than extending `db.test.ts`/`indexer.test.ts`, and `db.ts`/
-`indexer.ts` are both higher-risk (actively changed this phase, no Electron
-GUI dependency to fake) and lower-cost to cover well. Left as a follow-up,
-not a gap papered over.
+**Follow-up, done same day:** `workspace.ts` and `secrets.ts` both import
+`electron` (`app.getPath`, `safeStorage`) at module load, which is why they
+were left out of the first pass above. Added `tests/workspace.test.ts`
+covering `setSelectedProvider`/`listAvailableProviders`/`getProviderStatus`
+and the per-provider API-key storage underneath them (4 cases), using the
+same `require.cache` stub decisions/0007 and 0009's ad hoc scripts used —
+now written once, committed, and reused instead of re-derived per check.
+Written with `require()` throughout rather than `import`, specifically so
+the stub installs in the exact textual order the file is written, before
+`electron` is first required, with no transpiler import-hoisting to reason
+about. Each test gets its own temp `userData` dir and busts
+`workspace.ts`/`secrets.ts`'s own module-cache entries so settings don't
+leak between tests.
 
 ## Verification
 
-- `npm test` — all 15 cases pass; confirmed a failing assertion sets a
+- `npm test` — all 19 cases pass; confirmed a failing assertion sets a
   non-zero exit code (the same `process.exitCode` mechanism
   `eval/run-retrieval-eval.ts` already relies on in CI today).
 - `npm run typecheck`, `npm run build`, and `npm run eval:retrieval` all
