@@ -10,6 +10,7 @@ export function ProviderSettings({
 }): JSX.Element {
   const [providers, setProviders] = useState<ProviderInfo[]>([])
   const [apiKey, setApiKey] = useState('')
+  const [modelInput, setModelInput] = useState('')
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState<string | null>(null)
   // Entering a key is optional — nothing else in the app depends on it, so
@@ -20,6 +21,14 @@ export function ProviderSettings({
     window.productOS.listProviders().then(setProviders)
     void refresh()
   }, [])
+
+  // Keeps the editable model field showing the currently resolved model
+  // (custom override or provider default) whenever the provider changes out
+  // from under it -- but not on every keystroke, since this only reacts to
+  // the provider/model actually changing via status, not modelInput itself.
+  useEffect(() => {
+    if (status) setModelInput(status.model)
+  }, [status?.providerId, status?.model])
 
   async function refresh(): Promise<void> {
     onStatusChange(await window.productOS.getProviderStatus())
@@ -32,6 +41,31 @@ export function ProviderSettings({
       // Each provider keeps its own stored key (see secrets.ts), so
       // switching never shows one provider's key as belonging to another.
       onStatusChange(await window.productOS.setSelectedProvider(providerId))
+    } catch (err) {
+      setError(String(err))
+    } finally {
+      setBusy(false)
+    }
+  }
+
+  async function saveModel(e: React.FormEvent): Promise<void> {
+    e.preventDefault()
+    setBusy(true)
+    setError(null)
+    try {
+      onStatusChange(await window.productOS.setSelectedModel(modelInput))
+    } catch (err) {
+      setError(String(err))
+    } finally {
+      setBusy(false)
+    }
+  }
+
+  async function resetModel(): Promise<void> {
+    setBusy(true)
+    setError(null)
+    try {
+      onStatusChange(await window.productOS.setSelectedModel(''))
     } catch (err) {
       setError(String(err))
     } finally {
@@ -68,6 +102,7 @@ export function ProviderSettings({
   if (!status) return <p className="muted">Loading provider status…</p>
 
   const showForm = status.encryptionAvailable && (expanded || status.configured)
+  const currentProviderInfo = providers.find((p) => p.id === status.providerId)
 
   return (
     <div className="provider-settings">
@@ -93,6 +128,27 @@ export function ProviderSettings({
           </select>
         </label>
       )}
+
+      <form onSubmit={saveModel} className="search-form">
+        <label className="field-label">
+          Model
+          <input
+            type="text"
+            value={modelInput}
+            disabled={busy}
+            onChange={(e) => setModelInput(e.target.value)}
+            placeholder={currentProviderInfo?.defaultModel}
+          />
+        </label>
+        <button type="submit" disabled={busy || modelInput.trim() === status.model}>
+          Use this model
+        </button>
+        {currentProviderInfo && status.model !== currentProviderInfo.defaultModel && (
+          <button type="button" className="link-button" onClick={resetModel} disabled={busy}>
+            Reset to default ({currentProviderInfo.defaultModel})
+          </button>
+        )}
+      </form>
 
       <p className="provider-status-line">
         Provider: <strong>{status.providerName}</strong> ({status.model}) —{' '}

@@ -214,4 +214,37 @@ describe('workspace lifecycle', () => {
       fx.cleanup()
     }
   })
+
+  test('ask() sends the selected custom model, not the provider default, to the AI call', async () => {
+    const fx = setupFixture()
+    const originalFetch = globalThis.fetch
+    try {
+      const workspaceModule = freshWorkspaceModule(fx.userDataDir)
+      await workspaceModule.setSelectedProvider('anthropic')
+      await workspaceModule.setProviderApiKey('sk-ant-test-key')
+      await workspaceModule.setSelectedModel('claude-custom-model')
+
+      const requestBodies: unknown[] = []
+      globalThis.fetch = (async (_url: string, init: RequestInit) => {
+        requestBodies.push(JSON.parse(init.body as string))
+        return {
+          ok: true,
+          status: 200,
+          text: async () => '',
+          json: async () => ({ content: [{ type: 'text', text: 'an answer' }] })
+        } as unknown as Response
+      }) as typeof fetch
+
+      const ws = await workspaceModule.Workspace.create(fx.workspaceDir)
+      const result = await ws.ask('what is the status?', [])
+      ws.close()
+
+      assert.equal(result.model, 'claude-custom-model')
+      assert.equal(requestBodies.length, 1)
+      assert.equal((requestBodies[0] as { model: string }).model, 'claude-custom-model')
+    } finally {
+      globalThis.fetch = originalFetch
+      fx.cleanup()
+    }
+  })
 })

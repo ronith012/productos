@@ -31,6 +31,10 @@ const APP_SETTINGS_FILE = 'app-settings.json'
 
 interface AppSettings {
   selectedProviderId?: string
+  // Keyed by provider id, not global: switching providers must never carry
+  // one provider's model string over to another (same isolation principle
+  // as per-provider API keys in secrets.ts).
+  selectedModels?: Record<string, string>
 }
 
 // Never walk into these when a user drags in a whole folder; MVP requirement
@@ -259,11 +263,12 @@ export class Workspace {
     const apiKey = await getApiKey(provider.id)
     if (!apiKey) throw new Error(`No API key configured for ${provider.displayName}.`)
 
+    const model = await getSelectedModelId(provider.id)
     const evidence = this.loadEvidence(chunkIds)
     const { system, userMessage } = buildChatPrompt(question, evidence)
     const { text } = await provider.complete({
       apiKey,
-      model: provider.defaultModel,
+      model,
       system,
       messages: [{ role: 'user', content: userMessage }]
     })
@@ -273,7 +278,7 @@ export class Workspace {
       citations: evidence.map((e) => ({ n: e.n, chunkId: e.chunkId, relativePath: e.relativePath, location: e.location })),
       coverage: evidence.length > 0 ? 'grounded' : 'none',
       providerId: provider.id,
-      model: provider.defaultModel
+      model
     }
   }
 
@@ -290,7 +295,7 @@ export class Workspace {
     const { system, userMessage } = buildArtifactPrompt(type, topic, evidence)
     const { text } = await provider.complete({
       apiKey,
-      model: provider.defaultModel,
+      model: await getSelectedModelId(provider.id),
       system,
       messages: [{ role: 'user', content: userMessage }],
       maxTokens: 2048
@@ -525,6 +530,33 @@ export async function setSelectedProvider(providerId: string): Promise<ProviderS
   return getProviderStatus()
 }
 
+// Resolves to the user's custom model string for this provider, or the
+// provider's own default when none is set -- "no model picker" in
+// decisions/0007 was deferred as a UI question, not an interface one; the
+// adapter contract already accepts any model string via CompletionRequest.
+async function getSelectedModelId(providerId: string): Promise<string> {
+  const { selectedModels } = await readAppSettings()
+  const custom = selectedModels?.[providerId]?.trim()
+  return custom && custom.length > 0 ? custom : getProvider(providerId).defaultModel
+}
+
+// An empty/whitespace-only model clears the override and reverts to the
+// provider's default, rather than storing an empty string that would then
+// get sent to the provider's API as the model name.
+export async function setSelectedModel(model: string): Promise<ProviderStatus> {
+  const providerId = await getSelectedProviderId()
+  const settings = await readAppSettings()
+  const selectedModels = { ...(settings.selectedModels ?? {}) }
+  const trimmed = model.trim()
+  if (trimmed.length === 0) {
+    delete selectedModels[providerId]
+  } else {
+    selectedModels[providerId] = trimmed
+  }
+  await writeAppSettings({ ...settings, selectedModels })
+  return getProviderStatus()
+}
+
 export function listAvailableProviders(): ProviderInfo[] {
   return listProviders().map((p) => ({ id: p.id, displayName: p.displayName, defaultModel: p.defaultModel }))
 }
@@ -550,11 +582,12 @@ function parseFrontmatter(raw: string): { title?: string; type?: string; created
 }
 
 export async function getProviderStatus(): Promise<ProviderStatus> {
-  const provider = getProvider(await getSelectedProviderId())
+  const providerId = await getSelectedProviderId()
+  const provider = getProvider(providerId)
   return {
     providerId: provider.id,
     providerName: provider.displayName,
-    model: provider.defaultModel,
+    model: await getSelectedModelId(providerId),
     configured: await hasApiKey(provider.id),
     encryptionAvailable: encryptionAvailable()
   }

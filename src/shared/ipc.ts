@@ -120,6 +120,7 @@ export interface ProductOSApi {
   getProviderStatus(): Promise<ProviderStatus>
   listProviders(): Promise<ProviderInfo[]>
   setSelectedProvider(providerId: string): Promise<ProviderStatus>
+  setSelectedModel(model: string): Promise<ProviderStatus>
   setApiKey(apiKey: string): Promise<void>
   clearApiKey(): Promise<void>
   ask(question: string, chunkIds: string[]): Promise<AskResult>
@@ -148,6 +149,7 @@ export const IPC_CHANNELS = {
   getProviderStatus: 'ai:getProviderStatus',
   listProviders: 'ai:listProviders',
   setSelectedProvider: 'ai:setSelectedProvider',
+  setSelectedModel: 'ai:setSelectedModel',
   setApiKey: 'ai:setApiKey',
   clearApiKey: 'ai:clearApiKey',
   ask: 'ai:ask',

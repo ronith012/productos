@@ -124,4 +124,61 @@ describe('workspace settings', () => {
       rmSync(dir, { recursive: true, force: true })
     }
   })
+
+  test('getProviderStatus().model defaults to the provider\'s own defaultModel', async () => {
+    const dir = mkdtempSync(join(tmpdir(), 'productos-test-'))
+    try {
+      const workspace = freshWorkspaceModule(dir)
+      const [anthropic, openai] = workspace.listAvailableProviders().sort((a, b) => (a.id < b.id ? -1 : 1))
+
+      await workspace.setSelectedProvider('anthropic')
+      assert.equal((await workspace.getProviderStatus()).model, anthropic.defaultModel)
+
+      await workspace.setSelectedProvider('openai')
+      assert.equal((await workspace.getProviderStatus()).model, openai.defaultModel)
+    } finally {
+      rmSync(dir, { recursive: true, force: true })
+    }
+  })
+
+  test('setSelectedModel persists a per-provider override that survives switching away and back', async () => {
+    const dir = mkdtempSync(join(tmpdir(), 'productos-test-'))
+    try {
+      const workspace = freshWorkspaceModule(dir)
+      await workspace.setSelectedProvider('openai')
+      const status = await workspace.setSelectedModel('gpt-4o')
+      assert.equal(status.model, 'gpt-4o')
+
+      await workspace.setSelectedProvider('anthropic')
+      const anthropicDefault = workspace.listAvailableProviders().find((p) => p.id === 'anthropic')?.defaultModel
+      assert.equal(
+        (await workspace.getProviderStatus()).model,
+        anthropicDefault,
+        "switching providers must not carry openai's custom model over to anthropic"
+      )
+
+      await workspace.setSelectedProvider('openai')
+      assert.equal(
+        (await workspace.getProviderStatus()).model,
+        'gpt-4o',
+        "openai's custom model must still be there after switching away and back"
+      )
+    } finally {
+      rmSync(dir, { recursive: true, force: true })
+    }
+  })
+
+  test('setSelectedModel with an empty/whitespace string clears the override back to the default', async () => {
+    const dir = mkdtempSync(join(tmpdir(), 'productos-test-'))
+    try {
+      const workspace = freshWorkspaceModule(dir)
+      await workspace.setSelectedProvider('openai')
+      await workspace.setSelectedModel('gpt-4o')
+      const cleared = await workspace.setSelectedModel('   ')
+      const openaiDefault = workspace.listAvailableProviders().find((p) => p.id === 'openai')?.defaultModel
+      assert.equal(cleared.model, openaiDefault)
+    } finally {
+      rmSync(dir, { recursive: true, force: true })
+    }
+  })
 })

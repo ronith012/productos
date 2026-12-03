@@ -100,10 +100,7 @@ provider's own key state.
 
 ## Open follow-up
 
-- No model picker — each provider uses its own hardcoded `defaultModel`
-  (`claude-sonnet-4-5`, `gpt-4o-mini`). Exposing model choice is a UI
-  question, not an interface one; the adapter contract already accepts any
-  `model` string in `CompletionRequest`.
+- ~~No model picker~~ — addressed in `decisions/0013-model-selection.md`.
 - No streaming. Both APIs support it; `ProviderAdapter.complete()` returns a
   single `CompletionResult`, matching the existing Chat/Artifact UI, which
   waits for a complete answer rather than rendering tokens incrementally.

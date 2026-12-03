@@ -8,6 +8,7 @@ import {
   getRecentWorkspaces,
   listAvailableProviders,
   setProviderApiKey,
+  setSelectedModel,
   setSelectedProvider
 } from './workspace'
 import { IPC_CHANNELS } from '@shared/ipc'
@@ -139,6 +140,8 @@ function registerIpcHandlers(): void {
   ipcMain.handle(IPC_CHANNELS.setSelectedProvider, async (_event, providerId: string) =>
     setSelectedProvider(providerId)
   )
+
+  ipcMain.handle(IPC_CHANNELS.setSelectedModel, async (_event, model: string) => setSelectedModel(model))
 
   ipcMain.handle(IPC_CHANNELS.setApiKey, async (_event, apiKey: string) => setProviderApiKey(apiKey))
 
