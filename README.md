@@ -9,9 +9,12 @@ unless you explicitly ask a question or generate an artifact — see
 ## Status
 
 Phase 1 (local search) and Phase 2 (grounded AI loop) are implemented. This
-is a pre-release developer build — there's no packaged installer yet, so you
-run it from source. See [`decisions/`](decisions) for the architecture and
-trade-offs behind each milestone.
+is a pre-release developer build. Download the latest packaged build —
+macOS: [`ProductOS-0.1.2.dmg`](https://github.com/ronith012/productos/releases/download/v0.1.2/ProductOS-0.1.2.dmg)
+(Intel) / [`ProductOS-0.1.2-arm64.dmg`](https://github.com/ronith012/productos/releases/download/v0.1.2/ProductOS-0.1.2-arm64.dmg)
+(Apple Silicon), Windows: [`ProductOS.Setup.0.1.2.exe`](https://github.com/ronith012/productos/releases/download/v0.1.2/ProductOS.Setup.0.1.2.exe)
+— or run it from source below. See [`decisions/`](decisions) for the
+architecture and trade-offs behind each milestone.
 
 ## Getting started
 
