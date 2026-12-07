@@ -14,7 +14,11 @@ macOS: [`ProductOS-0.1.2.dmg`](https://github.com/ronith012/productos/releases/d
 (Intel) / [`ProductOS-0.1.2-arm64.dmg`](https://github.com/ronith012/productos/releases/download/v0.1.2/ProductOS-0.1.2-arm64.dmg)
 (Apple Silicon), Windows: [`ProductOS.Setup.0.1.2.exe`](https://github.com/ronith012/productos/releases/download/v0.1.2/ProductOS.Setup.0.1.2.exe)
 — or run it from source below. See [`decisions/`](decisions) for the
-architecture and trade-offs behind each milestone.
+architecture and trade-offs behind each milestone, or the development
+journey write-up for a narrative walkthrough: [overview & AI
+orchestration](https://app.notion.com/p/42fc2bfb323e81c58c77f8f8bf6ab51e) /
+[visual architecture &
+diagrams](https://app.notion.com/p/42fc2bfb323e81ffacc2e33d45778148).
 
 ## Getting started
 
