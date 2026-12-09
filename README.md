@@ -25,7 +25,7 @@ diagrams](https://app.notion.com/p/42fc2bfb323e81ffacc2e33d45778148).
 
 ## Getting started
 
-**Requirements:** [Node.js](https://nodejs.org) 20+, and `npm`.
+**Requirements:** [Node.js](https://nodejs.org) 24+, and `npm`.
 
 ```bash
 git clone https://github.com/ronith012/productos.git
