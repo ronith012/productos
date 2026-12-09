@@ -6,6 +6,12 @@ directories:
   output: release
   buildResources: build
 
+# better-sqlite3 ships portable N-API prebuilds, so it never needs a native
+# rebuild against Electron's ABI. electron-builder's own rebuild pass doesn't
+# honor that and invokes node-gyp anyway, which hangs under node-gyp 13.x
+# (see decisions/0021). Skip the rebuild entirely.
+npmRebuild: false
+
 files:
   - out/**/*
   - package.json
