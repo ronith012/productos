@@ -80,12 +80,62 @@ Electron bundles its own Node/N-API regardless of what Node version
 built it; what matters for the app's actual runtime is Electron's
 embedded version, now 35's napi 10, not the CI runner's Node 22.
 
+## Follow-up: CI failed anyway, for three more reasons
+
+Pushing the `better-sqlite3@13.2.0` + `electron@35.7.5` bump above did
+**not** fix CI — it kept failing at `npm ci` with the same symptom
+(`node-gyp rebuild` erroring out), and then, once that was fixed, with
+a new hang in the packaging step. All of it turned out to be about
+*rebuilding* native modules that never needed rebuilding in the first
+place — three independent places were forcing it:
+
+1. **`postinstall: electron-builder install-app-deps`.** This ran
+   `@electron/rebuild` on every `npm install`, unconditionally
+   recompiling `better-sqlite3` from source against Electron's ABI —
+   completely redundant for a module that already ships portable
+   N-API prebuilds. It also happened to still succeed locally (see
+   next point) which made it look unrelated at first. **Fix: removed
+   the `postinstall` script entirely.**
+
+2. **`node-gyp` itself was transitively pinned to an old version.**
+   Even with the `postinstall` step gone, plain `npm ci` still invoked
+   `node-gyp rebuild` (confirmed via a fresh `node_modules/better-sqlite3/build/`
+   directory appearing on every install) — it's just that locally it
+   succeeded silently. `node-gyp` was resolved to `9.4.1` via some
+   other devDependency's own `^9.0.0` range, entirely independent of
+   npm's own bundled version. `9.4.1` predates its support for Python
+   3.15 and for newer Visual Studio releases (both landed around
+   `node-gyp@13.1.0`); CI's runners have exactly those newer versions,
+   which is why it only failed there and not locally (local Python
+   3.11 was old enough for 9.4.1's detection logic to still work).
+   **Fix: added `"overrides": { "node-gyp": "^13.2.0" }` to
+   `package.json`** to force the resolved version everywhere in the
+   tree, regardless of which dependency declared the old range.
+
+3. **electron-builder's own packaging step has a *third*, separate
+   rebuild trigger.** With both of the above fixed, `npm ci` passed on
+   CI — but the `Package` step then hung indefinitely (confirmed via
+   job-timing comparison against the last fully green run: normally
+   well under a minute, this run sat stuck over an hour on both
+   platforms). Isolated to `electron-builder`'s rebuild pass itself:
+   it invokes node-gyp through `@electron/rebuild`'s worker process
+   unconditionally during packaging, independent of the `postinstall`
+   script and independent of plain `npm ci` — a third place doing the
+   same unnecessary work. The worker process stalled indefinitely
+   when driven against `node-gyp@13.2.0` (reproduced identically
+   locally and in CI). **Fix: set `npmRebuild: false` in
+   `electron-builder.yml`** to skip that pass entirely, since
+   `better-sqlite3`'s N-API prebuilds need no rebuild at package time
+   either.
+
+**Verified on CI**, not just locally: after all three fixes,
+[run 48313200652](https://github.com/ronith012/productos/actions/runs/48313200652)
+passed every step — install, typecheck, unit tests, retrieval eval,
+build, and package — on both `macos-latest` (1m17s) and
+`windows-latest` (2m34s), matching the pre-upgrade baseline duration.
+
 ## Open follow-up
 
-- Not yet verified on CI (only verified locally on macOS at the time
-  of writing) — confirm `npm ci` + `npm test` + packaging succeed on
-  both CI runners with `better-sqlite3@13.2.0` + `electron@35.7.5`
-  before considering this closed.
 - Electron 35 is not the current latest major (45 at the time of
   writing) — revisit a further bump later as its own, separately
   tested change; this decision only went as far as the minimum jump
