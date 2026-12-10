@@ -1,6 +1,6 @@
 # ProductOS
 
-[![CI](https://github.com/ronith012/productos/actions/workflows/ci.yml/badge.svg)](https://github.com/ronith012/productos/actions/workflows/ci.yml)
+[![CI](https://github.com/yellowbadge/productos/actions/workflows/ci.yml/badge.svg)](https://github.com/yellowbadge/productos/actions/workflows/ci.yml)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
 
 A desktop tool for product managers, built around a local **Product Context
@@ -13,9 +13,9 @@ unless you explicitly ask a question or generate an artifact — see
 
 Phase 1 (local search) and Phase 2 (grounded AI loop) are implemented. This
 is a pre-release developer build. Download the latest packaged build —
-macOS: [`ProductOS-0.1.2.dmg`](https://github.com/ronith012/productos/releases/download/v0.1.2/ProductOS-0.1.2.dmg)
-(Intel) / [`ProductOS-0.1.2-arm64.dmg`](https://github.com/ronith012/productos/releases/download/v0.1.2/ProductOS-0.1.2-arm64.dmg)
-(Apple Silicon), Windows: [`ProductOS.Setup.0.1.2.exe`](https://github.com/ronith012/productos/releases/download/v0.1.2/ProductOS.Setup.0.1.2.exe)
+macOS: [`ProductOS-0.1.2.dmg`](https://github.com/yellowbadge/productos/releases/download/v0.1.2/ProductOS-0.1.2.dmg)
+(Intel) / [`ProductOS-0.1.2-arm64.dmg`](https://github.com/yellowbadge/productos/releases/download/v0.1.2/ProductOS-0.1.2-arm64.dmg)
+(Apple Silicon), Windows: [`ProductOS.Setup.0.1.2.exe`](https://github.com/yellowbadge/productos/releases/download/v0.1.2/ProductOS.Setup.0.1.2.exe)
 — or run it from source below. See [`decisions/`](decisions) for the
 architecture and trade-offs behind each milestone, or the development
 journey write-up for a narrative walkthrough: [overview & AI
@@ -28,7 +28,7 @@ diagrams](https://app.notion.com/p/42fc2bfb323e81ffacc2e33d45778148).
 **Requirements:** [Node.js](https://nodejs.org) 22+, and `npm`.
 
 ```bash
-git clone https://github.com/ronith012/productos.git
+git clone https://github.com/yellowbadge/productos.git
 cd productos
 npm install
 npm run dev
